@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rat Model Creation Calculator — Sprague-Dawley</title>
+<style>
+  :root{
+    --bg:#f6f7f9;
+    --panel:#ffffff;
+    --ink:#15202b;
+    --muted:#5b6b7c;
+    --line:#dfe4ea;
+    --accent:#1f6f8b;
+    --accent-soft:#e8f2f6;
+    --warn:#a9601a;
+    --warn-soft:#fdf3e6;
+    --ok:#1f7a4d;
+    --ok-soft:#e8f5ee;
+    --radius:10px;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:var(--bg); color:var(--ink);
+  }
+  header{
+    background:var(--panel); border-bottom:1px solid var(--line);
+    padding:22px 24px 18px;
+  }
+  .wrap{max-width:1180px;margin:0 auto}
+  h1{margin:0 0 4px; font-size:21px; letter-spacing:-.2px}
+  .sub{color:var(--muted); font-size:13.5px; margin:0}
+  main{padding:22px 24px 60px}
+  .grid{display:grid; grid-template-columns:340px 1fr; gap:20px; align-items:start}
+  @media (max-width:900px){.grid{grid-template-columns:1fr}}
+  .card{
+    background:var(--panel); border:1px solid var(--line);
+    border-radius:var(--radius); padding:18px; margin-bottom:20px;
+  }
+  .card h2{
+    margin:0 0 14px; font-size:13px; text-transform:uppercase;
+    letter-spacing:.07em; color:var(--muted); font-weight:700;
+  }
+  label{display:block; font-size:13px; color:var(--muted); margin:0 0 4px}
+  .field{margin-bottom:14px}
+  input[type=text], input[type=number], input[type=date], input[type=time], select{
+    width:100%; padding:8px 10px; font-size:15px; color:var(--ink);
+    border:1px solid var(--line); border-radius:7px; background:#fff;
+  }
+  input:focus,select:focus{outline:2px solid var(--accent-soft); border-color:var(--accent)}
+  .row2{display:grid; grid-template-columns:1fr 1fr; gap:12px}
+  .hint{font-size:12px; color:var(--muted); margin:4px 0 0}
+  details{border-top:1px solid var(--line); margin-top:6px; padding-top:12px}
+  details summary{
+    cursor:pointer; font-size:13px; font-weight:600; color:var(--accent);
+    list-style:none; margin-bottom:12px;
+  }
+  details summary::-webkit-details-marker{display:none}
+  details summary::before{content:"▸ "; }
+  details[open] summary::before{content:"▾ "; }
+
+  /* results */
+  .kpis{display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:6px}
+  @media (max-width:760px){.kpis{grid-template-columns:repeat(2,1fr)}}
+  .kpi{
+    border:1px solid var(--line); border-radius:var(--radius);
+    padding:14px; background:var(--accent-soft);
+  }
+  .kpi .n{font-size:30px; font-weight:700; line-height:1.1; letter-spacing:-.5px}
+  .kpi .l{font-size:12px; color:var(--muted); margin-top:4px; text-transform:uppercase; letter-spacing:.05em}
+  .kpi .x{font-size:12px; color:var(--muted); margin-top:6px}
+
+  table{width:100%; border-collapse:collapse; font-size:14px}
+  th,td{text-align:left; padding:9px 10px; border-bottom:1px solid var(--line); vertical-align:top}
+  th{font-size:12px; text-transform:uppercase; letter-spacing:.05em; color:var(--muted)}
+  tbody tr:last-child td{border-bottom:none}
+  td.day{white-space:nowrap; font-variant-numeric:tabular-nums; font-weight:600}
+  td.date{white-space:nowrap; font-variant-numeric:tabular-nums}
+  .tag{
+    display:inline-block; font-size:11px; padding:2px 7px; border-radius:20px;
+    background:var(--accent-soft); color:var(--accent); font-weight:700; letter-spacing:.03em;
+  }
+  .tag.post{background:#eef0f3; color:var(--muted)}
+  .tag.key{background:var(--ok-soft); color:var(--ok)}
+  .mini{font-size:12.5px; color:var(--muted); margin-top:3px}
+
+  .ptitle{
+    background:var(--panel); border:1px solid var(--line); border-radius:var(--radius);
+    padding:14px 18px; margin-bottom:20px; display:flex; align-items:baseline;
+    gap:12px; flex-wrap:wrap;
+  }
+  .ptitle .pn{font-size:17px; font-weight:700; letter-spacing:-.2px}
+  .ptitle .pn.empty{color:var(--muted); font-weight:500; font-style:italic}
+  .ptitle .pt{
+    font-size:12px; font-weight:700; letter-spacing:.04em; text-transform:uppercase;
+    background:var(--accent-soft); color:var(--accent); padding:3px 9px; border-radius:20px;
+  }
+  .ptitle .pd{font-size:12.5px; color:var(--muted); margin-left:auto}
+  .bar{display:flex; gap:2px; margin:4px 0 16px}
+  .bar div{height:8px; border-radius:2px; background:var(--accent); opacity:.25}
+  .bar div.on{opacity:1}
+
+  /* month grid */
+  .viewtabs{display:inline-flex; border:1px solid var(--line); border-radius:7px; overflow:hidden; margin-bottom:14px}
+  .viewtabs button{
+    border:none; border-radius:0; padding:6px 14px; font-size:13px; background:#fff;
+    color:var(--muted); border-right:1px solid var(--line);
+  }
+  .viewtabs button:last-child{border-right:none}
+  .viewtabs button.active{background:var(--accent); color:#fff}
+  .viewtabs button:hover{color:var(--accent)}
+  .viewtabs button.active:hover{color:#fff}
+
+  .months{display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:18px}
+  .month{border:1px solid var(--line); border-radius:var(--radius); overflow:hidden}
+  .month h3{
+    margin:0; padding:9px 12px; font-size:13.5px; font-weight:700;
+    background:#f2f5f7; border-bottom:1px solid var(--line); letter-spacing:.01em;
+  }
+  .dowrow, .weekrow{display:grid; grid-template-columns:repeat(7,1fr)}
+  .dowrow div{
+    font-size:10.5px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted);
+    text-align:center; padding:6px 0 5px; font-weight:700; border-bottom:1px solid var(--line);
+  }
+  .dowrow div.we{color:#9aa7b4}
+  .cell{
+    min-height:62px; padding:4px 5px; border-right:1px solid var(--line);
+    border-bottom:1px solid var(--line); font-size:12px; position:relative;
+  }
+  .weekrow .cell:nth-child(7n){border-right:none}
+  .month .weekrow:last-child .cell{border-bottom:none}
+  .cell.pad{background:#fafbfc}
+  .cell .dn{font-variant-numeric:tabular-nums; color:var(--muted); font-weight:600}
+  .cell.we .dn{color:#a7b3bf}
+  .cell.hit{background:var(--accent-soft)}
+  .cell.hit .dn{color:var(--accent)}
+  .cell.hit-key{background:var(--ok-soft)}
+  .cell.hit-key .dn{color:var(--ok)}
+  .cell.hit-post{background:#f1f3f5}
+  .ev{
+    display:block; margin-top:3px; font-size:10.5px; line-height:1.25; font-weight:700;
+    padding:2px 4px; border-radius:4px; background:var(--accent); color:#fff;
+    overflow-wrap:anywhere;
+  }
+  .ev.k{background:var(--ok)}
+  .ev.p{background:#8b97a3}
+  .ev small{display:block; font-weight:500; opacity:.9; font-size:9.5px}
+  .legend{display:flex; gap:16px; flex-wrap:wrap; font-size:12px; color:var(--muted); margin-top:14px}
+  .legend span{display:inline-flex; align-items:center; gap:6px}
+  .swatch{width:11px; height:11px; border-radius:3px; display:inline-block}
+
+  .btns{display:flex; gap:8px; flex-wrap:wrap; margin-top:4px}
+  button{
+    font:inherit; font-size:13.5px; padding:8px 14px; border-radius:7px;
+    border:1px solid var(--line); background:#fff; color:var(--ink); cursor:pointer;
+  }
+  button:hover{border-color:var(--accent); color:var(--accent)}
+  button.primary{background:var(--accent); border-color:var(--accent); color:#fff}
+  button.primary:hover{opacity:.9; color:#fff}
+
+  .note{
+    background:var(--warn-soft); border:1px solid #f0dcc0; color:#6b451a;
+    border-radius:8px; padding:12px 14px; font-size:13px; margin-top:14px;
+  }
+  .note strong{color:#5a3812}
+  ul.tight{margin:6px 0 0 18px; padding:0}
+  ul.tight li{margin-bottom:3px}
+  footer{color:var(--muted); font-size:12.5px; padding:0 24px 40px}
+  code{background:#eef0f3; padding:1px 5px; border-radius:4px; font-size:12.5px}
+
+  @media print{
+    body{background:#fff}
+    header{border:none; padding:0 0 10px}
+    main{padding:0}
+    .grid{grid-template-columns:1fr; gap:0}
+    .card{border:none; padding:0 0 18px; break-inside:avoid}
+    .btns, details, footer{display:none}
+    .kpi{background:#fff}
+    .viewtabs{display:none}
+    .months{grid-template-columns:1fr 1fr; gap:12px}
+    .month{break-inside:avoid}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <h1>Rat Model Creation Calculator</h1>
+    <p class="sub">Sprague-Dawley &middot; superovulation, zygote yield, recipient demand and the hormone injection calendar, back-calculated from your target delivery date.</p>
+  </div>
+</header>
+
+<main class="wrap">
+<div class="grid">
+
+  <!-- ================= INPUTS ================= -->
+  <div>
+    <section class="card">
+      <h2>Project inputs</h2>
+
+      <div class="field">
+        <label for="projectName">Project name</label>
+        <input type="text" id="projectName" placeholder="e.g. Prrg4 exon 3 KO" maxlength="80">
+      </div>
+
+      <div class="field">
+        <label for="projectType">Project type</label>
+        <select id="projectType">
+          <option value="knockout">Gene knockout</option>
+          <option value="point_ki">Point mutation knock-in</option>
+          <option value="insertion">Short sequence insertion</option>
+          <option value="editing">Editing (base / prime)</option>
+        </select>
+        <p class="hint" id="typeHint"></p>
+      </div>
+
+      <div class="field">
+        <label for="pups">Live pups needed</label>
+        <input type="number" id="pups" value="20" min="1" step="1">
+      </div>
+
+      <div class="field">
+        <label for="delivery">Target delivery date (birth)</label>
+        <input type="date" id="delivery">
+        <p class="hint">21 days after zygote transfer.</p>
+      </div>
+
+      <div class="field">
+        <label for="anchor">Anchor the schedule on</label>
+        <select id="anchor">
+          <option value="delivery">Delivery date (work backwards)</option>
+          <option value="pmsg">Donor PMSG date, Day 1 (work forwards)</option>
+        </select>
+      </div>
+
+      <div class="field" id="pmsgWrap" style="display:none">
+        <label for="pmsgDate">Day 1 &mdash; donor PMSG date</label>
+        <input type="date" id="pmsgDate">
+      </div>
+
+      <details open>
+        <summary>Biological assumptions</summary>
+
+        <div class="row2">
+          <div class="field">
+            <label for="oocytes">Oocytes / donor</label>
+            <input type="number" id="oocytes" value="30" min="1" step="1">
+          </div>
+          <div class="field">
+            <label for="fert">Fertilization (%)</label>
+            <input type="number" id="fert" value="50" min="1" max="100" step="1">
+          </div>
+        </div>
+
+        <div class="row2">
+          <div class="field">
+            <label for="zyg">Zygotes / recipient</label>
+            <input type="number" id="zyg" value="15" min="1" step="1">
+          </div>
+          <div class="field">
+            <label for="pupsPer">Pups / litter</label>
+            <input type="number" id="pupsPer" value="10" min="1" step="1">
+          </div>
+        </div>
+
+        <div class="row2">
+          <div class="field">
+            <label for="preg">Recipients to term (%)</label>
+            <input type="number" id="preg" value="100" min="1" max="100" step="1">
+          </div>
+          <div class="field">
+            <label for="spare">Spare recipients</label>
+            <input type="number" id="spare" value="0" min="0" step="1">
+          </div>
+        </div>
+
+        <div class="row2">
+          <div class="field">
+            <label for="studRatio">Donors / stud male</label>
+            <input type="number" id="studRatio" value="1" min="1" step="1">
+          </div>
+          <div class="field">
+            <label for="vasRatio">Recip. / vasect. male</label>
+            <input type="number" id="vasRatio" value="1" min="1" step="1">
+          </div>
+        </div>
+      </details>
+
+      <details>
+        <summary>Schedule assumptions</summary>
+        <div class="field">
+          <label for="transferDay">Zygote collection &amp; transfer day</label>
+          <select id="transferDay">
+            <option value="4" selected>Day 4 &mdash; morning after mating (0.5 dpc)</option>
+            <option value="3">Day 3 &mdash; same day as hCG</option>
+          </select>
+        </div>
+        <div class="row2">
+          <div class="field">
+            <label for="gest">Gestation (days)</label>
+            <input type="number" id="gest" value="21" min="18" max="25" step="1">
+          </div>
+          <div class="field">
+            <label for="injTime">Injection time</label>
+            <input type="time" id="injTime" value="16:00">
+          </div>
+        </div>
+        <div class="field">
+          <label><input type="checkbox" id="showPost" checked style="width:auto;margin-right:6px">
+          Show post-natal reference milestones</label>
+        </div>
+      </details>
+
+      <div class="btns">
+        <button id="reset">Reset defaults</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- ================= OUTPUTS ================= -->
+  <div>
+    <div class="ptitle">
+      <span class="pn" id="pnOut">Untitled project</span>
+      <span class="pt" id="ptOut"></span>
+      <span class="pd" id="pdOut"></span>
+    </div>
+
+    <section class="card">
+      <h2>Cohort requirement</h2>
+      <div class="kpis">
+        <div class="kpi">
+          <div class="n" id="kDonors">—</div>
+          <div class="l">Donor females</div>
+          <div class="x" id="kDonorsX"></div>
+        </div>
+        <div class="kpi">
+          <div class="n" id="kZyg">—</div>
+          <div class="l">Zygotes</div>
+          <div class="x" id="kZygX"></div>
+        </div>
+        <div class="kpi">
+          <div class="n" id="kRecip">—</div>
+          <div class="l">Recipients</div>
+          <div class="x" id="kRecipX"></div>
+        </div>
+        <div class="kpi">
+          <div class="n" id="kPups">—</div>
+          <div class="l">Expected pups</div>
+          <div class="x" id="kPupsX"></div>
+        </div>
+      </div>
+      <table style="margin-top:16px">
+        <tbody id="animalTable"></tbody>
+      </table>
+      <div id="warnBox"></div>
+    </section>
+
+    <section class="card">
+      <h2>Hormone &amp; procedure calendar</h2>
+      <div class="bar" id="bar"></div>
+
+      <div class="viewtabs" id="viewtabs">
+        <button data-view="list" class="active">List</button>
+        <button data-view="grid">Month grid</button>
+      </div>
+
+      <div id="viewList">
+        <table>
+          <thead>
+            <tr><th style="width:80px">Day</th><th style="width:150px">Date</th><th>Action</th></tr>
+          </thead>
+          <tbody id="calTable"></tbody>
+        </table>
+      </div>
+
+      <div id="viewGrid" style="display:none">
+        <div class="months" id="months"></div>
+        <div class="legend">
+          <span><i class="swatch" style="background:var(--accent)"></i> Hormone injection</span>
+          <span><i class="swatch" style="background:var(--ok)"></i> Key procedure / delivery</span>
+          <span><i class="swatch" style="background:#8b97a3"></i> Post-natal reference</span>
+        </div>
+      </div>
+      <div class="btns" style="margin-top:14px">
+        <button class="primary" id="ics">Download calendar (.ics)</button>
+        <button id="csv">Download plan (.csv)</button>
+        <button id="print">Print / save PDF</button>
+      </div>
+      <div class="note">
+        <strong>Day numbering follows the protocol convention with no Day&nbsp;0:</strong> Day&nbsp;&minus;2 &rarr; Day&nbsp;1 is a 48&nbsp;h interval, as is Day&nbsp;1 &rarr; Day&nbsp;3. All dates are computed from real 24&nbsp;h intervals, so the calendar dates are correct regardless of label.
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>How the numbers are derived</h2>
+      <div id="formula" style="font-size:13.5px;color:var(--muted)"></div>
+    </section>
+  </div>
+</div>
+</main>
+
+<footer class="wrap">
+  Planning aid only. Yields vary with donor age, weight, hormone lot, season and operator; verify against your own colony records and your approved IACUC protocol before ordering animals.
+</footer>
+
+<script>
+(function(){
+  "use strict";
+
+  const ids = ["projectName","projectType","pups","delivery","anchor","pmsgDate","oocytes","fert","zyg","pupsPer",
+               "preg","spare","studRatio","vasRatio","transferDay","gest","injTime","showPost"];
+  const el = {};
+  ids.forEach(function(i){ el[i] = document.getElementById(i); });
+
+  const DEFAULTS = {
+    projectName:"", projectType:"knockout",
+    pups:"20", oocytes:"30", fert:"50", zyg:"15", pupsPer:"10", preg:"100",
+    spare:"0", studRatio:"1", vasRatio:"1", transferDay:"4", gest:"21",
+    injTime:"16:00", anchor:"delivery", showPost:true
+  };
+
+  /* ---------- project types ---------- */
+  const TYPES = {
+    knockout: {
+      label:"Gene knockout",
+      hint:"Indel or exon deletion; no repair template required.",
+      mix:"Cas9 RNP + 1\u20132 gRNAs (no donor)",
+      screen:"PCR + fragment analysis / Sanger for frameshift indels",
+      hdr:false
+    },
+    point_ki: {
+      label:"Point mutation knock-in",
+      hint:"HDR-dependent: correct founders are a fraction of live pups.",
+      mix:"Cas9 RNP + gRNA + ssODN donor (HDR)",
+      screen:"Allele-specific PCR / amplicon sequencing for the exact substitution",
+      hdr:true
+    },
+    insertion: {
+      label:"Short sequence insertion",
+      hint:"HDR-dependent: correct founders are a fraction of live pups.",
+      mix:"Cas9 RNP + gRNA + ssODN or dsDNA donor (tag, loxP, reporter)",
+      screen:"Junction PCR both sides + full-cassette sequencing",
+      hdr:false
+    },
+    editing: {
+      label:"Editing (base / prime)",
+      hint:"Template-free precise edit; screen for bystander and indel by-products.",
+      mix:"Base editor or prime editor mRNA + gRNA (pegRNA \u00b1 nicking gRNA)",
+      screen:"Amplicon sequencing for conversion rate, bystanders and indels",
+      hdr:false
+    }
+  };
+  function currentType(){ return TYPES[el.projectType.value] || TYPES.knockout; }
+  function slug(s){
+    return (s||"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,40);
+  }
+
+  /* ---------- date helpers (UTC-based, DST-safe) ---------- */
+  function parseDate(s){
+    if(!s) return null;
+    const p = s.split("-").map(Number);
+    if(p.length!==3 || p.some(isNaN)) return null;
+    return new Date(Date.UTC(p[0], p[1]-1, p[2]));
+  }
+  function addDays(d, n){
+    return new Date(d.getTime() + n*86400000);
+  }
+  function iso(d){
+    return d.getUTCFullYear() + "-" +
+      String(d.getUTCMonth()+1).padStart(2,"0") + "-" +
+      String(d.getUTCDate()).padStart(2,"0");
+  }
+  const DOW = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+  const MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  function pretty(d){
+    return DOW[d.getUTCDay()] + " " + d.getUTCDate() + " " + MON[d.getUTCMonth()] + " " + d.getUTCFullYear();
+  }
+  function num(id, min){
+    const v = parseFloat(el[id].value);
+    if(isNaN(v)) return min;
+    return Math.max(min, v);
+  }
+
+  /* ---------- default dates ---------- */
+  function seedDates(){
+    const today = new Date();
+    const base = new Date(Date.UTC(today.getFullYear(), today.getMonth(), today.getDate()));
+    if(!el.delivery.value) el.delivery.value = iso(addDays(base, 60));
+    if(!el.pmsgDate.value) el.pmsgDate.value = iso(addDays(base, 14));
+  }
+
+  /* ---------- persistence ---------- */
+  function save(){
+    try{
+      const o = {};
+      ids.forEach(function(i){
+        o[i] = el[i].type === "checkbox" ? el[i].checked : el[i].value;
+      });
+      localStorage.setItem("ratCalc", JSON.stringify(o));
+    }catch(e){}
+  }
+  function load(){
+    try{
+      const raw = localStorage.getItem("ratCalc");
+      if(!raw) return;
+      const o = JSON.parse(raw);
+      ids.forEach(function(i){
+        if(o[i] === undefined) return;
+        if(el[i].type === "checkbox") el[i].checked = !!o[i];
+        else el[i].value = o[i];
+      });
+    }catch(e){}
+  }
+
+  /* ---------- core model ---------- */
+  let MODEL = {};
+
+  function compute(){
+    const pupsNeeded   = Math.max(1, Math.round(num("pups",1)));
+    const oocytes      = num("oocytes",1);
+    const fert         = Math.min(100, num("fert",1)) / 100;
+    const zygPerRecip  = Math.max(1, Math.round(num("zyg",1)));
+    const pupsPerLitter= Math.max(1, num("pupsPer",1));
+    const pregRate     = Math.min(100, num("preg",1)) / 100;
+    const spare        = Math.round(num("spare",0));
+    const studRatio    = Math.max(1, Math.round(num("studRatio",1)));
+    const vasRatio     = Math.max(1, Math.round(num("vasRatio",1)));
+    const gest         = Math.round(num("gest",18));
+    const transferDay  = parseInt(el.transferDay.value,10);
+
+    const pupsPerRecip   = pupsPerLitter * pregRate;
+    const recipCore      = Math.ceil(pupsNeeded / pupsPerRecip);
+    const recipients     = recipCore + spare;
+    const zygotesNeeded  = recipients * zygPerRecip;
+    const zygPerDonor    = oocytes * fert;
+    const donors         = Math.ceil(zygotesNeeded / zygPerDonor);
+    const zygotesExpected= donors * zygPerDonor;
+    const surplus        = zygotesExpected - zygotesNeeded;
+    const expectedPups   = recipients * pupsPerRecip;
+    const studMales      = Math.ceil(donors / studRatio);
+    const vasMales       = Math.ceil(recipients / vasRatio);
+
+    /* dates */
+    let pmsg;
+    if(el.anchor.value === "delivery"){
+      const del = parseDate(el.delivery.value);
+      if(!del) return null;
+      const transfer = addDays(del, -gest);
+      // Day 3 = transfer day - (transferDay - 3); Day 1 = Day 3 - 2
+      const day3 = addDays(transfer, -(transferDay - 3));
+      pmsg = addDays(day3, -2);
+    }else{
+      pmsg = parseDate(el.pmsgDate.value);
+      if(!pmsg) return null;
+    }
+    const lhrha    = addDays(pmsg, -2);              // Day -2
+    const day3     = addDays(pmsg, 2);               // Day 3
+    const transfer = addDays(day3, transferDay - 3); // Day 3 or 4
+    const birth    = addDays(transfer, gest);
+
+    MODEL = {
+      projectName: (el.projectName.value || "").trim(),
+      projectType: el.projectType.value,
+      type: currentType(),
+      pupsNeeded:pupsNeeded, oocytes:oocytes, fert:fert, zygPerRecip:zygPerRecip,
+      pupsPerLitter:pupsPerLitter, pregRate:pregRate, spare:spare,
+      recipients:recipients, recipCore:recipCore, zygotesNeeded:zygotesNeeded,
+      zygPerDonor:zygPerDonor, donors:donors, zygotesExpected:zygotesExpected,
+      surplus:surplus, expectedPups:expectedPups,
+      studMales:studMales, vasMales:vasMales,
+      gest:gest, transferDay:transferDay,
+      lhrha:lhrha, pmsg:pmsg, day3:day3, transfer:transfer, birth:birth,
+      injTime: el.injTime.value || "16:00"
+    };
+    return MODEL;
+  }
+
+  /* ---------- rendering ---------- */
+  function r1(x){ return Math.round(x*10)/10; }
+
+  function render(){
+    const m = compute();
+    if(!m){
+      document.getElementById("calTable").innerHTML =
+        '<tr><td colspan="3" style="color:var(--muted)">Enter a valid date to generate the schedule.</td></tr>';
+      return;
+    }
+
+    const pn = document.getElementById("pnOut");
+    pn.textContent = m.projectName || "Untitled project";
+    pn.className = "pn" + (m.projectName ? "" : " empty");
+    document.getElementById("ptOut").textContent = m.type.label;
+    document.getElementById("pdOut").textContent =
+      "Delivery " + pretty(m.birth) + " \u00b7 " + m.donors + " donors \u00b7 " + m.recipients + " recipients";
+    document.getElementById("typeHint").textContent = m.type.hint;
+
+    document.getElementById("kDonors").textContent = m.donors;
+    document.getElementById("kDonorsX").textContent =
+      r1(m.zygPerDonor) + " zygotes each";
+    document.getElementById("kZyg").textContent = Math.round(m.zygotesExpected);
+    document.getElementById("kZygX").textContent =
+      Math.round(m.zygotesNeeded) + " required";
+    document.getElementById("kRecip").textContent = m.recipients;
+    document.getElementById("kRecipX").textContent =
+      m.zygPerRecip + " zygotes each";
+    document.getElementById("kPups").textContent = Math.round(m.expectedPups);
+    document.getElementById("kPupsX").textContent =
+      m.pupsNeeded + " needed";
+
+    /* animal table */
+    const animals = [
+      ["Donor females (superovulated)", m.donors, "PMSG Day 1, hCG Day 3, mated to stud males"],
+      ["Fertile stud males", m.studMales, "Paired with donors on Day 3"],
+      ["Pseudopregnant recipients", m.recipients,
+        m.spare > 0 ? (m.recipCore + " required + " + m.spare + " spare") : "LHRHa Day \u22122, mated Day 3"],
+      ["Vasectomized males", m.vasMales, "Paired with recipients on Day 3"],
+      ["Zygotes to transfer", Math.round(m.zygotesNeeded),
+        m.surplus > 0 ? ("~" + Math.round(m.surplus) + " surplus available") : "no surplus at this donor number"]
+    ];
+    document.getElementById("animalTable").innerHTML = animals.map(function(a){
+      return '<tr><td style="width:46%">' + a[0] + '</td>' +
+             '<td class="day" style="width:70px">' + a[1] + '</td>' +
+             '<td class="mini" style="padding-top:11px">' + a[2] + '</td></tr>';
+    }).join("");
+
+    /* warnings */
+    const w = [];
+    if(m.expectedPups < m.pupsNeeded){
+      w.push("Expected pups (" + Math.round(m.expectedPups) + ") fall short of the target. Add recipients or raise the litter estimate.");
+    }
+    if(m.surplus < 0.5 && m.donors > 0){
+      w.push("No zygote buffer: every zygote must survive handling and transfer. Consider one extra donor.");
+    }
+    if(m.type.hdr){
+      w.push("HDR-dependent design: correctly targeted founders are a fraction of live pups. Set \u201clive pups needed\u201d to the number you need to screen, not the number of correct founders.");
+    }
+    if(m.recipients > 0 && m.donors / m.recipients < 0.5 && m.oocytes < 20){
+      w.push("Donor oocyte yield is low relative to demand; confirm your colony's superovulation response.");
+    }
+    document.getElementById("warnBox").innerHTML = w.length
+      ? '<div class="note"><strong>Check:</strong><ul class="tight"><li>' + w.join("</li><li>") + "</li></ul></div>"
+      : "";
+
+    /* calendar */
+    const rows = [];
+    rows.push({day:"Day \u22122", short:"LHRHa", d:m.lhrha, timed:true, key:false,
+      act:"<strong>LHRHa injection \u2014 recipients</strong> (n=" + m.recipients + ")",
+      sub:"48 h before donor PMSG. Synchronizes recipient estrous cycle."});
+    rows.push({day:"Day 1", short:"PMSG", d:m.pmsg, timed:true, key:false,
+      act:"<strong>PMSG injection \u2014 donors</strong> (n=" + m.donors + ")",
+      sub:"Follicular recruitment. Record time; hCG follows at 48 h."});
+    rows.push({day:"Day 3", short:"hCG + pairs", d:m.day3, timed:true, key:true,
+      act:"<strong>hCG injection \u2014 donors</strong> (n=" + m.donors + ") &middot; set up all breeding pairs",
+      sub:"Donors &rarr; " + m.studMales + " stud male(s) &nbsp;|&nbsp; recipients &rarr; " +
+          m.vasMales + " vasectomized male(s). Ovulation ~12\u201314 h post-hCG."});
+    rows.push({day:"Day " + m.transferDay, short:"Collect + transfer", d:m.transfer, timed:false, key:true,
+      act:"<strong>Check plugs \u2192 collect zygotes \u2192 edit \u2192 transfer</strong>",
+      sub:"Delivery mix: " + m.type.mix + ".<br>Expect ~" + Math.round(m.zygotesExpected) + " zygotes from " + m.donors +
+          " donor(s). Transfer " + m.zygPerRecip + " per recipient into " + m.recipients + " recipient(s)."});
+    rows.push({day:"+" + m.gest + " d", short:"Delivery", d:m.birth, timed:false, key:true,
+      act:"<strong>Expected delivery</strong> \u2014 ~" + Math.round(m.expectedPups) + " live pups",
+      sub:"Gestation " + m.gest + " days from transfer. Minimize disturbance from E19."});
+
+    if(el.showPost.checked){
+      rows.push({day:"P10", short:"Biopsy", d:addDays(m.birth,10), timed:false, post:true,
+        act:"Tail/ear biopsy for founder genotyping",
+        sub:m.type.screen + ". Reference milestone \u2014 adjust to your approved protocol."});
+      rows.push({day:"P21", short:"Wean", d:addDays(m.birth,21), timed:false, post:true,
+        act:"Wean and sex founders",
+        sub:"Reference milestone."});
+    }
+
+    document.getElementById("calTable").innerHTML = rows.map(function(r){
+      const tag = r.post ? '<span class="tag post">ref</span>'
+                : r.key ? '<span class="tag key">key</span>' : '<span class="tag">inj</span>';
+      return "<tr>" +
+        '<td class="day">' + r.day + "<br>" + tag + "</td>" +
+        '<td class="date">' + pretty(r.d) + "</td>" +
+        "<td>" + r.act + '<div class="mini">' + r.sub + "</div></td>" +
+        "</tr>";
+    }).join("");
+
+    MODEL.rows = rows;
+    renderGrid(rows);
+
+    /* span bar */
+    const span = Math.round((rows[rows.length-1].d - m.lhrha)/86400000) + 1;
+    const keyOffsets = rows.map(function(r){ return Math.round((r.d - m.lhrha)/86400000); });
+    let bar = "";
+    for(let i=0;i<span;i++){
+      bar += '<div class="' + (keyOffsets.indexOf(i) > -1 ? "on" : "") + '" style="flex:1"></div>';
+    }
+    document.getElementById("bar").innerHTML = bar;
+
+    /* formula */
+    document.getElementById("formula").innerHTML =
+      "<ul class='tight'>" +
+      "<li>Pups per recipient = " + m.pupsPerLitter + " &times; " + Math.round(m.pregRate*100) + "% = <strong>" + r1(m.pupsPerLitter*m.pregRate) + "</strong></li>" +
+      "<li>Recipients = ceil(" + m.pupsNeeded + " &divide; " + r1(m.pupsPerLitter*m.pregRate) + ")" +
+        (m.spare ? " + " + m.spare + " spare" : "") + " = <strong>" + m.recipients + "</strong></li>" +
+      "<li>Zygotes needed = " + m.recipients + " &times; " + m.zygPerRecip + " = <strong>" + Math.round(m.zygotesNeeded) + "</strong></li>" +
+      "<li>Zygotes per donor = " + m.oocytes + " oocytes &times; " + Math.round(m.fert*100) + "% = <strong>" + r1(m.zygPerDonor) + "</strong></li>" +
+      "<li>Donors = ceil(" + Math.round(m.zygotesNeeded) + " &divide; " + r1(m.zygPerDonor) + ") = <strong>" + m.donors + "</strong></li>" +
+      "<li>Delivery = transfer (Day " + m.transferDay + ") + " + m.gest + " days</li>" +
+      "</ul>";
+
+    save();
+  }
+
+  /* ---------- month grid ---------- */
+  const DOW_MON = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+
+  function renderGrid(rows){
+    if(!rows || !rows.length){ document.getElementById("months").innerHTML = ""; return; }
+
+    /* index events by ISO date */
+    const byDate = {};
+    rows.forEach(function(r){
+      const k = iso(r.d);
+      (byDate[k] = byDate[k] || []).push(r);
+    });
+
+    const first = rows[0].d, last = rows[rows.length-1].d;
+    let y = first.getUTCFullYear(), mo = first.getUTCMonth();
+    const endY = last.getUTCFullYear(), endMo = last.getUTCMonth();
+    const todayIso = iso(new Date(Date.UTC(
+      new Date().getFullYear(), new Date().getMonth(), new Date().getDate())));
+
+    let html = "";
+    let guard = 0;
+    while((y < endY || (y === endY && mo <= endMo)) && guard++ < 36){
+      html += monthBlock(y, mo, byDate, todayIso);
+      mo++; if(mo > 11){ mo = 0; y++; }
+    }
+    document.getElementById("months").innerHTML = html;
+  }
+
+  function monthBlock(year, month, byDate, todayIso){
+    const firstOfMonth = new Date(Date.UTC(year, month, 1));
+    const daysInMonth  = new Date(Date.UTC(year, month+1, 0)).getUTCDate();
+    const lead = (firstOfMonth.getUTCDay() + 6) % 7;   /* Monday-first offset */
+
+    let h = '<div class="month"><h3>' + MON[month] + " " + year + "</h3>";
+    h += '<div class="dowrow">' + DOW_MON.map(function(d,i){
+      return '<div class="' + (i > 4 ? "we" : "") + '">' + d + "</div>";
+    }).join("") + "</div>";
+
+    const cells = [];
+    for(let i = 0; i < lead; i++) cells.push('<div class="cell pad"></div>');
+
+    for(let day = 1; day <= daysInMonth; day++){
+      const d  = new Date(Date.UTC(year, month, day));
+      const k  = iso(d);
+      const we = (d.getUTCDay() === 0 || d.getUTCDay() === 6);
+      const evs = byDate[k] || [];
+      let cls = "cell" + (we ? " we" : "");
+      if(evs.length){
+        cls += evs.some(function(e){ return e.key; }) ? " hit-key"
+             : evs.every(function(e){ return e.post; }) ? " hit-post" : " hit";
+      }
+      let inner = '<span class="dn">' + day + "</span>";
+      if(k === todayIso) inner = '<span class="dn" style="text-decoration:underline">' + day + "</span>";
+      evs.forEach(function(e){
+        const c = e.key ? " k" : e.post ? " p" : "";
+        inner += '<span class="ev' + c + '" title="' + stripTags(e.act) + '">' +
+                 e.short + "<small>" + stripTags(e.day) + "</small></span>";
+      });
+      cells.push('<div class="' + cls + '">' + inner + "</div>");
+    }
+    while(cells.length % 7 !== 0) cells.push('<div class="cell pad"></div>');
+
+    for(let i = 0; i < cells.length; i += 7){
+      h += '<div class="weekrow">' + cells.slice(i, i+7).join("") + "</div>";
+    }
+    return h + "</div>";
+  }
+
+  document.getElementById("viewtabs").addEventListener("click", function(ev){
+    const b = ev.target.closest("button");
+    if(!b) return;
+    const grid = b.dataset.view === "grid";
+    document.getElementById("viewList").style.display = grid ? "none" : "block";
+    document.getElementById("viewGrid").style.display = grid ? "block" : "none";
+    Array.prototype.forEach.call(this.children, function(c){
+      c.classList.toggle("active", c === b);
+    });
+    try{ localStorage.setItem("ratCalcView", grid ? "grid" : "list"); }catch(e){}
+  });
+
+  (function restoreView(){
+    let v = null;
+    try{ v = localStorage.getItem("ratCalcView"); }catch(e){}
+    if(v === "grid"){
+      const b = document.querySelector('#viewtabs button[data-view="grid"]');
+      if(b) b.click();
+    }
+  })();
+
+  /* ---------- exports ---------- */
+  function download(name, mime, text){
+    const blob = new Blob([text], {type:mime});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = name;
+    document.body.appendChild(a); a.click();
+    document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
+  }
+  function stripTags(s){
+    return s.replace(/<[^>]*>/g,"").replace(/&middot;/g,"-").replace(/&rarr;/g,"->")
+            .replace(/&nbsp;/g," ").replace(/&divide;/g,"/").replace(/&times;/g,"x")
+            .replace(/&amp;/g,"&").replace(/\u2212/g,"-").replace(/\u2192/g,"->")
+            .replace(/\u2014/g,"-").replace(/\u2013/g,"-").replace(/\u2019/g,"'")
+            .replace(/\s+/g," ").trim();
+  }
+  function icsEscape(s){
+    return s.replace(/\\/g,"\\\\").replace(/;/g,"\\;").replace(/,/g,"\\,").replace(/\n/g,"\\n");
+  }
+
+  document.getElementById("ics").addEventListener("click", function(){
+    const m = MODEL;
+    if(!m.rows) return;
+    const t = (m.injTime || "16:00").split(":");
+    const hh = String(t[0]||"16").padStart(2,"0"), mm = String(t[1]||"00").padStart(2,"0");
+    const stamp = new Date().toISOString().replace(/[-:]/g,"").split(".")[0] + "Z";
+    let out = ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Rat Model Calculator//EN","CALSCALE:GREGORIAN"];
+    m.rows.forEach(function(r, i){
+      const dk = iso(r.d).replace(/-/g,"");
+      out.push("BEGIN:VEVENT");
+      out.push("UID:ratcalc-" + dk + "-" + i + "@local");
+      out.push("DTSTAMP:" + stamp);
+      if(r.timed){
+        out.push("DTSTART:" + dk + "T" + hh + mm + "00");
+        out.push("DTEND:" + dk + "T" + hh + mm + "00");
+      }else{
+        out.push("DTSTART;VALUE=DATE:" + dk);
+        out.push("DTEND;VALUE=DATE:" + iso(addDays(r.d,1)).replace(/-/g,""));
+      }
+      const prefix = (m.projectName ? m.projectName + " \u2013 " : "");
+      out.push("SUMMARY:" + icsEscape(prefix + "[" + stripTags(r.day) + "] " + stripTags(r.act)));
+      out.push("DESCRIPTION:" + icsEscape(m.type.label + ". " + stripTags(r.sub)));
+      out.push("END:VEVENT");
+    });
+    out.push("END:VCALENDAR");
+    const base = (slug(m.projectName) || "rat-model") + "-schedule-" + iso(m.pmsg);
+    download(base + ".ics", "text/calendar", out.join("\r\n"));
+  });
+
+  document.getElementById("csv").addEventListener("click", function(){
+    const m = MODEL;
+    if(!m.rows) return;
+    const q = function(s){ return '"' + String(s).replace(/"/g,'""') + '"'; };
+    const lines = [];
+    lines.push("Rat (Sprague-Dawley) model creation plan");
+    lines.push(q("Project") + "," + q(m.projectName || "Untitled project"));
+    lines.push(q("Project type") + "," + q(m.type.label));
+    lines.push(q("Delivery mix") + "," + q(stripTags(m.type.mix)));
+    lines.push(q("Founder screening") + "," + q(stripTags(m.type.screen)));
+    lines.push("");
+    lines.push("Parameter,Value");
+    [["Live pups needed", m.pupsNeeded],
+     ["Oocytes per donor", m.oocytes],
+     ["Fertilization rate", Math.round(m.fert*100) + "%"],
+     ["Zygotes per recipient", m.zygPerRecip],
+     ["Pups per litter", m.pupsPerLitter],
+     ["Recipients to term", Math.round(m.pregRate*100) + "%"],
+     ["Gestation (days)", m.gest],
+     ["Donor females", m.donors],
+     ["Stud males", m.studMales],
+     ["Recipients", m.recipients],
+     ["Vasectomized males", m.vasMales],
+     ["Zygotes needed", Math.round(m.zygotesNeeded)],
+     ["Zygotes expected", Math.round(m.zygotesExpected)],
+     ["Expected pups", Math.round(m.expectedPups)]
+    ].forEach(function(p){ lines.push(q(p[0]) + "," + q(p[1])); });
+    lines.push("");
+    lines.push("Day,Date,Action,Notes");
+    m.rows.forEach(function(r){
+      lines.push([q(stripTags(r.day)), q(iso(r.d)), q(stripTags(r.act)), q(stripTags(r.sub))].join(","));
+    });
+    download((slug(m.projectName) || "rat-model") + "-plan-" + iso(m.pmsg) + ".csv", "text/csv", lines.join("\n"));
+  });
+
+  document.getElementById("print").addEventListener("click", function(){
+    const t = document.title;
+    if(MODEL.projectName) document.title = MODEL.projectName + " \u2014 rat model plan";
+    window.print();
+    document.title = t;
+  });
+
+  document.getElementById("reset").addEventListener("click", function(){
+    Object.keys(DEFAULTS).forEach(function(k){
+      if(el[k].type === "checkbox") el[k].checked = DEFAULTS[k];
+      else el[k].value = DEFAULTS[k];
+    });
+    try{ localStorage.removeItem("ratCalc"); }catch(e){}
+    el.delivery.value = ""; el.pmsgDate.value = "";
+    seedDates(); toggleAnchor(); render();
+  });
+
+  function toggleAnchor(){
+    const byDelivery = el.anchor.value === "delivery";
+    document.getElementById("pmsgWrap").style.display = byDelivery ? "none" : "block";
+    el.delivery.parentElement.style.display = byDelivery ? "block" : "none";
+  }
+
+  /* ---------- wire up ---------- */
+  load();
+  seedDates();
+  toggleAnchor();
+  ids.forEach(function(i){
+    el[i].addEventListener("input", render);
+    el[i].addEventListener("change", function(){
+      if(i === "anchor") toggleAnchor();
+      render();
+    });
+  });
+  render();
+})();
+</script>
+</body>
+</html>
