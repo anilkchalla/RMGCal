@@ -1,0 +1,196 @@
+WEBVTT
+
+00:00.320 --> 00:02.639
+RMGCal is a powerful interactive
+
+00:02.639 --> 00:04.759
+tool designed to simplify planning
+
+00:04.759 --> 00:06.240
+for Sprague-Dawley rat model
+
+00:06.240 --> 00:08.280
+creation. It helps researchers and
+
+00:08.280 --> 00:10.280
+core facilities visualize biological
+
+00:10.280 --> 00:12.080
+outcomes, cohort requirements and
+
+00:12.080 --> 00:14.000
+operational schedules in one place.
+
+00:16.649 --> 00:18.370
+Every model generation project
+
+00:18.370 --> 00:20.090
+requires balancing biological
+
+00:20.090 --> 00:21.810
+estimates with a clear schedule.
+
+00:21.810 --> 00:24.169
+RMGCal bridges this gap, allowing
+
+00:24.169 --> 00:25.290
+you to define your research
+
+00:25.290 --> 00:27.370
+request and visualize the necessary
+
+00:27.370 --> 00:29.250
+animal cohorts and timelines before
+
+00:29.250 --> 00:30.650
+committing any resources.
+
+00:43.171 --> 00:44.531
+Accurate planning depends on
+
+00:44.531 --> 00:46.531
+realistic data. Be sure to review
+
+00:46.531 --> 00:47.972
+and adjust your biological and
+
+00:47.972 --> 00:49.492
+schedule assumptions to reflect
+
+00:49.492 --> 00:51.132
+your facility-specific performance
+
+00:51.132 --> 00:53.172
+metrics, mating capacities, and
+
+00:53.172 --> 00:54.531
+established protocols for each
+
+00:54.531 --> 00:55.172
+milestone.
+
+00:55.572 --> 00:57.253
+The calculator instantly generates
+
+00:57.253 --> 00:59.253
+your cohort requirements. It also
+
+00:59.253 --> 01:01.052
+provides transparent derivations and
+
+01:01.052 --> 01:02.373
+helpful warnings, such as
+
+01:02.373 --> 01:03.812
+identifying when your project plan
+
+01:03.812 --> 01:05.493
+lacks a necessary zygote buffer for
+
+01:05.493 --> 01:06.506
+your target pup yield.
+
+01:06.865 --> 01:08.786
+RMGCal excels at what if
+
+01:08.786 --> 01:11.026
+scenarios. By simply adjusting your
+
+01:11.026 --> 01:12.865
+pup target, you can see how the
+
+01:12.865 --> 01:15.105
+necessary cohort size scales. The
+
+01:15.105 --> 01:16.826
+tool maintains your delivery date,
+
+01:16.826 --> 01:18.105
+giving you an immediate view of
+
+01:18.105 --> 01:18.946
+resource changes.
+
+01:18.977 --> 01:20.016
+Depending on your project
+
+01:20.016 --> 01:21.217
+constraints, you can choose to
+
+01:21.217 --> 01:22.336
+work backward from a fixed
+
+01:22.336 --> 01:24.377
+delivery date or forward from a
+
+01:24.377 --> 01:26.377
+specific donor start date.
+
+01:26.377 --> 01:27.577
+The tool handles the interval
+
+01:27.577 --> 01:28.864
+calculations for you.
+
+01:28.868 --> 01:30.388
+Toggle between the list view for
+
+01:30.388 --> 01:32.148
+detailed task breakdown and the
+
+01:32.148 --> 01:33.828
+month grid to spot potential
+
+01:33.828 --> 01:35.667
+staffing or scheduling conflicts
+
+01:35.667 --> 01:37.348
+across your calendar. It is a
+
+01:37.348 --> 01:39.108
+simple effective way to manage
+
+01:39.108 --> 01:40.148
+project timelines.
+
+01:40.589 --> 01:42.429
+Once your plan is finalized, use
+
+01:42.429 --> 01:44.389
+the export features. Download an
+
+01:44.389 --> 01:45.988
+ICS file for your digital
+
+01:45.988 --> 01:48.629
+calendar, a CSV for your records
+
+01:48.629 --> 01:50.509
+or a PDF snapshot to share with
+
+01:50.509 --> 01:51.670
+your team for final review.
+
+01:51.670 --> 01:53.150
+Use RMGCal to foster
+
+01:53.150 --> 01:54.910
+collaboration between investigators
+
+01:54.910 --> 01:57.190
+and core staff. Always verify your
+
+01:57.190 --> 01:58.830
+plan against local data and the
+
+01:58.830 --> 02:00.189
+IACUC protocols before
+
+02:00.189 --> 02:02.430
+implementation. Start exploring your
+
+02:02.430 --> 02:03.990
+own model creation scenario at the
+
+02:03.990 --> 02:04.690
+link provided.
